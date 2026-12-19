@@ -958,6 +958,9 @@ footer{background:var(--dark-fixed);color:rgba(246,244,238,0.6);padding:34px 0;b
       <a href="#cases">Кейси</a>
       <a href="#doctor">Лікар</a>
       <a href="#services">Послуги</a>
+      <!-- pb:menu:start (ціни, з адмінки) -->
+      <a href="#prices">Ціни</a>
+      <!-- pb:menu:end -->
       <a href="#contact">Контакти</a>
       <span class="navphone">097 827 10 27</span>
     </div>
@@ -1329,6 +1332,423 @@ footer{background:var(--dark-fixed);color:rgba(246,244,238,0.6);padding:34px 0;b
     </div>
   </div>
 </section>
+<!-- pb:block:start (блок «Ціни», вставляється з адмінки; вручну між маркерами нічого не правити) -->
+<!-- ============ PRICES ============ -->
+<style>
+/* вигляд як на сторінці прайсу; кнопки, hover рядків і поява при скролі — з класів сайту. Усі власні класи з префіксом pb- */
+.pb-head{margin-bottom:36px;max-width:720px;}
+.pb-head h2{font-size:clamp(30px,3.4vw,42px);line-height:1.15;margin:12px 0 14px;}
+.pb-head p{color:var(--ink-soft);font-size:15.5px;}
+.pb-head p+p{margin-top:8px;}
+.pb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+.pb-search{position:relative;margin-bottom:10px;}
+.pb-search input{display:block;width:100%;min-height:50px;padding:14px 44px 14px 46px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--marble-line);border-radius:999px;-webkit-appearance:none;appearance:none;}
+.pb-search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none;}
+.pb-search input:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--ink);}
+.pb-search svg{position:absolute;left:16px;top:16px;width:18px;height:18px;color:var(--clay);pointer-events:none;}
+.pb-clear{position:absolute;right:6px;top:5px;width:40px;height:40px;border:0;border-radius:50%;background:none;font:inherit;font-size:20px;color:var(--clay);cursor:pointer;}
+.pb-count{min-height:20px;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--clay);}
+
+.pb-tabs{display:flex;gap:8px;min-width:0;max-width:100%;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px 28px;scrollbar-width:thin;}
+.pb-tabs .pb-tab{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;margin:0;min-height:44px;padding:10px 18px;font-family:var(--sans);font-size:14px;font-weight:700;line-height:1.5;white-space:nowrap;color:var(--ink);background:#fff;border:1px solid var(--marble-line);border-radius:999px;cursor:pointer;}
+@media(min-width:768px){.pb-tabs{gap:6px;}.pb-tabs .pb-tab{flex:1 0 auto;padding:10px;font-size:13.5px;}}
+.pb-tabs .pb-tab:hover,.pb-tabs .pb-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+.pb-card{background:var(--paper);border:1px solid var(--marble-line);border-radius:20px;box-shadow:0 4px 18px -8px rgba(0,0,0,.06);padding:6px 24px 14px;}
+.pb-group h4{font-family:var(--serif);font-style:italic;font-weight:500;font-size:19px;padding:20px 0 6px;}
+.pb-card .pb-row{justify-content:flex-start;align-items:baseline;gap:12px;border-top-color:var(--ink-line);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pb-group .pb-row:first-child{border-top:0;}
+.pb-nm{flex:0 1 auto;min-width:0;max-width:68%;font-size:15.5px;font-weight:600;}
+.pb-scope,.pb-inc{display:block;font-size:13px;font-weight:500;}
+.pb-scope{margin-top:2px;color:var(--clay);}
+.pb-inc{position:relative;max-width:440px;margin-top:6px;padding-left:20px;line-height:1.45;color:var(--ink-soft);}
+.pb-inc::before{content:"";position:absolute;left:2px;top:5px;width:10px;height:5px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);}
+.pb-sys .pb-nm{font-weight:700;}
+.pb-nm mark{background:#E5E5EA;color:var(--ink);border-radius:2px;}
+.pb-dots{flex:1 1 16px;min-width:12px;border-bottom:2px dotted #C7C7CC;transform:translateY(-4px);}
+.pb-pv{font-family:var(--serif);font-style:italic;font-weight:500;font-size:18px;white-space:nowrap;}
+.pb-go{flex:0 0 28px;width:28px;height:28px;align-self:center;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--marble-line);border-radius:50%;background:#fff;color:var(--ink);opacity:.8;}
+.pb-go svg{width:14px;height:14px;}
+@media(hover:hover) and (pointer:fine) and (min-width:481px){
+  .pb-go{opacity:0;transition:opacity .25s ease,background .25s ease,color .25s ease;}
+  .pb-row:hover .pb-go,.pb-row:focus-visible .pb-go{opacity:1;}
+  .pb-row:hover .pb-go{background:var(--ink);border-color:var(--ink);color:#fff;}
+}
+@media(max-width:480px){
+  .pb-card .pb-row{gap:8px;}
+  .pb-nm{flex:1 1 0;max-width:none;}
+  .pb-dots{display:none;}
+  .pb-go{flex-basis:24px;width:24px;height:24px;}
+  .pb-go svg{width:12px;height:12px;}
+  /* діапазон цін переноситься під назву */
+  .pb-card .pb-row.pb-range{flex-wrap:wrap;row-gap:4px;}
+  .pb-range .pb-nm{flex:1 1 calc(100% - 32px);}
+  .pb-range .pb-go{order:1;}
+  .pb-range .pb-pv{order:2;}
+}
+
+.pb-entry{display:grid;gap:14px;align-items:center;margin:14px 0 6px;padding:20px 22px;background:var(--dark-fixed);color:#fff;border-radius:16px;}
+.pb-t{font-family:var(--serif);font-size:20px;font-weight:700;}
+.pb-s{margin-top:2px;font-size:13px;color:rgba(255,255,255,.7);}
+.pb-big{font-family:var(--serif);font-style:italic;font-weight:500;font-size:34px;line-height:1;}
+@media(min-width:760px){.pb-entry{grid-template-columns:1fr auto auto;gap:28px;padding:20px 26px;}}
+
+.pb-rhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 0 4px;}
+.pb-rhead h3{font-size:clamp(20px,2.4vw,24px);}
+.pb-open{min-height:40px;padding:0 4px;border:0;background:none;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
+.pb-empty{padding:36px 24px;text-align:center;color:var(--ink-soft);}
+.pb-note{font-size:14px;color:var(--ink-soft);margin-bottom:8px;}
+
+.pb-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.pb-acts .btn{justify-content:center;}
+.pb-acts .btn svg{width:18px;height:18px;flex-shrink:0;}
+.pb-empty .pb-acts{justify-content:center;margin-top:16px;}
+.pb-foot{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between;margin-top:40px;padding:24px 28px;background:var(--marble);border:1px solid var(--marble-line);border-radius:20px;}
+.pb-foot p{max-width:520px;font-family:var(--serif);font-style:italic;font-weight:500;font-size:18px;}
+.pb-foot .btn.ghost,.pb-empty .btn.ghost{border-color:var(--marble-line);}
+.pb-entry .btn.ghost{border-color:rgba(255,255,255,.35);}
+
+.pb-search[hidden],.pb-tabs[hidden],.pb-empty[hidden],.pb-group[hidden],.pb-card .pb-row[hidden]{display:none;}
+.pb-js .pb-rhead,.pb-js .pb-note,.pb-js .pb-panel,.pb-js .pb-cons{display:none;}
+.pb-js .pb-panel.pb-on{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;}
+.pb-js.pb-searching .pb-panel{display:none;}
+.pb-js.pb-searching .pb-panel.pb-hit{display:block;margin-bottom:18px;}
+.pb-js.pb-searching .pb-rhead{display:flex;}
+.pb-js.pb-searching .pb-cons:not([hidden]){display:block;}
+.pb-js.pb-searching .pb-entry{display:none;}
+/* на 881–999 px пункт «Ціни» не показуємо, щоб шапка не переносилась у два ряди */
+@media (min-width:881px) and (max-width:999px){.navlinks a[href="#prices"]{display:none;}}
+</style>
+<section class="section" id="prices">
+  <div class="wrap">
+    <div class="pb-head reveal">
+      <div class="eyebrow">Ціни</div>
+      <h2 class="pb-title">Ціни</h2>
+      <p class="pb-lead">Усі суми вказані в гривнях, якщо не позначено інакше</p>
+      <p><strong>Остаточну вартість лікар визначає на консультації</strong></p>
+    </div>
+    <div class="reveal">
+      <div class="pb-search" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="pb-sr" for="pbSearch">Знайти послугу</label>
+        <input id="pbSearch" type="search" placeholder="Знайти послугу" autocomplete="off" enterkeyhint="search">
+        <button class="pb-clear" type="button" aria-label="Очистити пошук" hidden>×</button>
+      </div>
+      <div class="pb-count" aria-live="polite"></div>
+      <div class="pb-tabs" role="tablist" aria-label="Розділи прайсу" hidden>
+        <button class="pb-tab price-cat-cta" type="button" role="tab" data-cat="therapy" id="pb-tab-therapy" aria-controls="pb-panel-therapy" aria-selected="true" tabindex="0" aria-label="Терапевтична стоматологія">Терапевтична</button>
+        <button class="pb-tab price-cat-cta" type="button" role="tab" data-cat="ortho" id="pb-tab-ortho" aria-controls="pb-panel-ortho" aria-selected="false" tabindex="-1" aria-label="Ортодонтична стоматологія">Ортодонтична</button>
+        <button class="pb-tab price-cat-cta" type="button" role="tab" data-cat="prosth" id="pb-tab-prosth" aria-controls="pb-panel-prosth" aria-selected="false" tabindex="-1" aria-label="Ортопедична стоматологія">Ортопедична</button>
+        <button class="pb-tab price-cat-cta" type="button" role="tab" data-cat="surgery" id="pb-tab-surgery" aria-controls="pb-panel-surgery" aria-selected="false" tabindex="-1" aria-label="Хірургічна стоматологія">Хірургічна</button>
+        <button class="pb-tab price-cat-cta" type="button" role="tab" data-cat="kids" id="pb-tab-kids" aria-controls="pb-panel-kids" aria-selected="false" tabindex="-1" aria-label="Дитяча стоматологія">Дитяча</button>
+        <button class="pb-tab price-cat-cta" type="button" role="tab" data-cat="diag" id="pb-tab-diag" aria-controls="pb-panel-diag" aria-selected="false" tabindex="-1" aria-label="Діагностика та профілактика">Діагностика</button>
+      </div>
+      <div class="pb-panel pb-on" role="tabpanel" id="pb-panel-therapy" aria-labelledby="pb-tab-therapy" data-title="Терапевтична стоматологія">
+        <div class="pb-card">
+          <div class="pb-rhead"><h3 class="pb-ptitle">Терапевтична стоматологія</h3><button class="pb-open" type="button" data-cat="therapy" hidden>Відкрити розділ</button></div>
+          <div class="pb-group">
+            <h4>Невідкладна допомога</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Зняття гострого болю" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Зняття гострого болю</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Дренаж" data-price="100 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Дренаж</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Анестезія" data-price="200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Анестезія</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Тимчасова пломба" data-price="100 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Тимчасова пломба</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Лікування карієсу</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Ізолююча підкладка" data-price="200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Ізолююча підкладка</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Лікування початкового карієсу" data-price="1 200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Лікування початкового карієсу</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Лікування середнього карієсу" data-price="1 400 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Лікування середнього карієсу</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 400 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Лікування глибокого карієсу" data-price="1 600 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Лікування глибокого карієсу</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 600 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Реставрація фронтальної групи зубів" data-price="2 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Реставрація фронтальної групи зубів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">2 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Нарощування фронтальної групи зубів" data-price="2 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Нарощування фронтальної групи зубів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">2 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Анкерний / скловолоконний штифт" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Анкерний / скловолоконний штифт</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення штифта" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення штифта</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Лікування каналів</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Девіталізація (девіт, ліки)" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Девіталізація (девіт, ліки)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Крезолат (ліки)" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Крезолат (ліки)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Антисептична обробка кореневих каналів" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Антисептична обробка кореневих каналів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Пломбування 1 кореневого каналу" data-price="1 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Пломбування 1 кореневого каналу</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Пломбування 2 кореневих каналів" data-price="1 200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Пломбування 2 кореневих каналів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Пломбування 3 кореневих каналів" data-price="1 500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Пломбування 3 кореневих каналів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Пломбування 4 кореневих каналів" data-price="1 800 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Пломбування 4 кореневих каналів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 800 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Розпломбування 1 кореневого каналу" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Розпломбування 1 кореневого каналу</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Пломбування кореневого каналу кальцієм" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Пломбування кореневого каналу кальцієм</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Преендо &quot;Build up&quot;" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Преендо &quot;Build up&quot;</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-panel" role="tabpanel" id="pb-panel-ortho" aria-labelledby="pb-tab-ortho" data-title="Ортодонтична стоматологія">
+        <p class="pb-note">«За дві щелепи» означає, що ціна вказана за обидві щелепи разом</p>
+        <div class="pb-entry">
+          <div><div class="pb-t">Консультація ортодонта</div><div class="pb-s">Перший крок. Остаточну вартість лікар визначає на консультації</div></div>
+          <div class="pb-big">500 ₴</div>
+          <div class="pb-acts"><a class="btn on-dark small" href="#form" data-modal-cta="1">Записатись</a><a class="btn on-dark ghost small" href="tel:+380978271027"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>Зателефонувати</a></div>
+        </div>
+        <div class="pb-card">
+          <div class="pb-rhead"><h3 class="pb-ptitle">Ортодонтична стоматологія</h3><button class="pb-open" type="button" data-cat="ortho" hidden>Відкрити розділ</button></div>
+          <div class="pb-group pb-cons">
+            <h4>Консультація</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Консультація ортодонта" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Консультація ортодонта</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Брекет-системи</h4>
+            <div class="price-row pb-row pb-sys" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Металева лігатурна брекет-система" data-price="25 000 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Металева лігатурна брекет-система</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">25 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row pb-sys" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Металева самолігуюча брекет-система" data-price="28 000 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Металева самолігуюча брекет-система</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">28 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row pb-sys" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Керамічна брекет-система" data-price="30 000 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Керамічна брекет-система</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">30 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Діагностика</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Внутрішньо-ротове 3D сканування" data-price="1 000 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Внутрішньо-ротове 3D сканування</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Під час лікування</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Заміна резинок" data-price="400 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Заміна резинок</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">400 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Заміна дуги" data-price="800 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Заміна дуги</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">800 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Міжщелепні лігатури" data-price="200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Міжщелепні лігатури</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Фотополімерна накладка" data-price="300 ₴" data-scope="за 1"><span class="pb-nm"><span class="pb-name">Фотополімерна накладка</span><span class="pb-scope">за 1</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Підклейка брекета" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Підклейка брекета</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Завершення лікування</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Зняття брекет-системи" data-price="5 000 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Зняття брекет-системи</span><span class="pb-scope">за дві щелепи</span><span class="pb-inc">Включає: зняття брекет-системи; професійна гігієна ротової порожнини; фіксація ретейнера на дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">5 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Зняття апарату" data-price="600 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Зняття апарату</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">600 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Фіксація ретейнера" data-price="1 000 ₴" data-scope="за одну щелепу"><span class="pb-nm"><span class="pb-name">Фіксація ретейнера</span><span class="pb-scope">за одну щелепу</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Ретенційна капа" data-price="1 500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Ретенційна капа</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-panel" role="tabpanel" id="pb-panel-prosth" aria-labelledby="pb-tab-prosth" data-title="Ортопедична стоматологія">
+        <div class="pb-card">
+          <div class="pb-rhead"><h3 class="pb-ptitle">Ортопедична стоматологія</h3><button class="pb-open" type="button" data-cat="prosth" hidden>Відкрити розділ</button></div>
+          <div class="pb-group">
+            <h4>Протезування</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коронка металокерамічна" data-price="3 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Коронка металокерамічна</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">3 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коронка цирконієва одношарова" data-price="5 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Коронка цирконієва одношарова</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">5 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коронка цирконієва багатошарова" data-price="6 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Коронка цирконієва багатошарова</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">6 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Керамічний вінір" data-price="8 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Керамічний вінір</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">8 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коронка суцільнолита" data-price="1 500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Коронка суцільнолита</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коронка штамповано-паяна / фосетка" data-price="1 500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Коронка штамповано-паяна / фосетка</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Керамо-композитна накладка" data-price="3 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Керамо-композитна накладка</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">3 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Ретракційна нитка" data-price="100 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Ретракційна нитка</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Фіксація ортопедичної конструкції" data-price="100 ₴" data-scope="за кожну одиницю"><span class="pb-nm"><span class="pb-name">Фіксація ортопедичної конструкції</span><span class="pb-scope">за кожну одиницю</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення вкладки" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення вкладки</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Зняття коронки" data-price="200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Зняття коронки</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Знімні протези</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Протез нейлоновий" data-price="10 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Протез нейлоновий</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">10 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Протез акриловий" data-price="10 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Протез акриловий</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">10 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Бабочка (мікропротез)" data-price="3 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Бабочка (мікропротез)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">3 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Додавання зуба до протеза" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Додавання зуба до протеза</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Зняття зубних відбитків</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Внутрішньо-ротове 3D сканування" data-price="1 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Внутрішньо-ротове 3D сканування</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Відбиток силіконовий" data-price="800 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Відбиток силіконовий</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">800 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Відбиток альгінатний" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Відбиток альгінатний</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-panel" role="tabpanel" id="pb-panel-surgery" aria-labelledby="pb-tab-surgery" data-title="Хірургічна стоматологія">
+        <div class="pb-card">
+          <div class="pb-rhead"><h3 class="pb-ptitle">Хірургічна стоматологія</h3><button class="pb-open" type="button" data-cat="surgery" hidden>Відкрити розділ</button></div>
+          <div class="pb-group">
+            <h4>Видалення зубів і хірургічні маніпуляції</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення просте" data-price="600 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення просте</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">600 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення жувального зуба" data-price="800 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення жувального зуба</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">800 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення складного зуба мудрості (ретинованого)" data-price="2 500 – 5 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення складного зуба мудрості (ретинованого)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">2 500 – 5 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення зуба мудрості (не ретинованого)" data-price="1 500 – 2 500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення зуба мудрості (не ретинованого)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 500 – 2 500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Накладання швів" data-price="200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Накладання швів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Зняття швів" data-price="100 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Зняття швів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Ревізія лунки" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Ревізія лунки</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коагуляція ясен" data-price="200 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Коагуляція ясен</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Імплантація</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Імплант &quot;Bauers&quot;" data-price="350 $" data-scope=""><span class="pb-nm"><span class="pb-name">Імплант &quot;Bauers&quot;</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">350 $</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Формувач ясен" data-price="1 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Формувач ясен</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Коронка на імплант" data-price="180 $" data-scope=""><span class="pb-nm"><span class="pb-name">Коронка на імплант</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">180 $</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="All-in-4" data-price="1 400 $" data-scope=""><span class="pb-nm"><span class="pb-name">All-in-4</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 400 $</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Шаблон" data-price="200 $" data-scope=""><span class="pb-nm"><span class="pb-name">Шаблон</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">200 $</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Мультиюніт: кутовий/прямий" data-price="60 $" data-scope=""><span class="pb-nm"><span class="pb-name">Мультиюніт: кутовий/прямий</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">60 $</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-panel" role="tabpanel" id="pb-panel-kids" aria-labelledby="pb-tab-kids" data-title="Дитяча стоматологія">
+        <div class="pb-card">
+          <div class="pb-rhead"><h3 class="pb-ptitle">Дитяча стоматологія</h3><button class="pb-open" type="button" data-cat="kids" hidden>Відкрити розділ</button></div>
+          <div class="pb-group">
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Видалення молочного зуба" data-price="700 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Видалення молочного зуба</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">700 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Пломбування кореневих каналів молочного зуба" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Пломбування кореневих каналів молочного зуба</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Постійна пломба молочного зуба" data-price="800 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Постійна пломба молочного зуба</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">800 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Герметизація фісур" data-price="300 ₴" data-scope="за кожну одиницю"><span class="pb-nm"><span class="pb-name">Герметизація фісур</span><span class="pb-scope">за кожну одиницю</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Професійна чистка молочних зубів" data-price="600 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Професійна чистка молочних зубів</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">600 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Фторування молочних зубів" data-price="400 ₴" data-scope="за дві щелепи"><span class="pb-nm"><span class="pb-name">Фторування молочних зубів</span><span class="pb-scope">за дві щелепи</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">400 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-panel" role="tabpanel" id="pb-panel-diag" aria-labelledby="pb-tab-diag" data-title="Діагностика та профілактика">
+        <div class="pb-card">
+          <div class="pb-rhead"><h3 class="pb-ptitle">Діагностика та профілактика</h3><button class="pb-open" type="button" data-cat="diag" hidden>Відкрити розділ</button></div>
+          <div class="pb-group">
+            <h4>Консультація та діагностика</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Первинна консультація / огляд" data-price="300 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Первинна консультація / огляд</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">300 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Розширена консультація" data-price="400 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Розширена консультація</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">400 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Рентген-діагностика" data-price="100 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Рентген-діагностика</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Ортопантомограма 2D" data-price="400 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Ортопантомограма 2D</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">400 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="3D-діагностика (сканування 2 щелеп)" data-price="1 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">3D-діагностика (сканування 2 щелеп)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Стерильний набір" data-price="100 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Стерильний набір</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">100 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+          <div class="pb-group">
+            <h4>Профілактика та гігієна</h4>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Професійна гігієна 2 щелеп (зняття зубного каменю ультразвуком, зняття нальоту содоструйним апаратом «Air Flow», шліфування та полірування зубів)" data-price="1 500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Професійна гігієна 2 щелеп (зняття зубного каменю ультразвуком, зняття нальоту содоструйним апаратом «Air Flow», шліфування та полірування зубів)</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Зняття зубного каменю скалером" data-price="1 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Зняття зубного каменю скалером</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Комплексна чистка + відбілювання системою «Beyond»" data-price="5 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Комплексна чистка + відбілювання системою «Beyond»</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">5 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Шинування зубів, 1 щелепа" data-price="1 000 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Шинування зубів, 1 щелепа</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">1 000 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+            <div class="price-row pb-row" role="button" tabindex="0" aria-haspopup="dialog" data-svc="Ін&#39;єкція для лікування ясен" data-price="500 ₴" data-scope=""><span class="pb-nm"><span class="pb-name">Ін'єкція для лікування ясен</span></span><span class="pb-dots" aria-hidden="true"></span><span class="pb-pv">500 ₴</span><span class="pb-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="pb-sr">Записатись</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pb-card pb-empty" hidden>
+        <p><strong>Нічого не знайшли.</strong> Зателефонуйте нам, підкажемо</p>
+        <div class="pb-acts"><a class="btn" href="tel:+380978271027"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>097 827 10 27</a><a class="btn ghost" href="#form" data-modal-cta="1">Записатись</a></div>
+      </div>
+    </div>
+    <div class="pb-foot reveal">
+      <p>Остаточну вартість лікар визначає на консультації</p>
+      <div class="pb-acts"><a class="btn" href="#form" data-modal-cta="1">Записатись</a><a class="btn ghost" href="tel:+380978271027"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>097 827 10 27</a></div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var root = document.getElementById('prices');
+  if(!root) return;
+  var PREFIX = "Цікавить: ";
+  var LEAD = "Усі суми вказані в гривнях, якщо не позначено інакше";
+  var TITLE = "Ціни";
+  var COUNT = "Знайдено";
+  var one = function(s){ return root.querySelector(s); };
+  var all = function(s, el){ return [].slice.call((el || root).querySelectorAll(s)); };
+  var tabs = all('.pb-tab'), panels = all('.pb-panel'), rows = all('.pb-row'), strip = one('.pb-tabs');
+  var search = one('.pb-search'), input = one('#pbSearch'), clear = one('.pb-clear'), count = one('.pb-count'), empty = one('.pb-empty');
+  var title = one('.pb-title'), lead = one('.pb-lead');
+  var current = tabs.length ? tabs[0].getAttribute('data-cat') : '';
+  root.classList.add('pb-js');
+  strip.hidden = false;
+  search.hidden = false;
+  all('.pb-open').forEach(function(b){ b.hidden = false; });
+  rows.forEach(function(r){ if(r.getAttribute('data-price').indexOf('–') >= 0) r.classList.add('pb-range'); });
+
+  function setTitle(before, italic){
+    title.textContent = before;
+    var s = document.createElement('span'); s.className = 'italic'; s.textContent = italic;
+    title.appendChild(s);
+  }
+  function head(){
+    if(root.classList.contains('pb-searching')){
+      setTitle('Пошук по ', 'всіх розділах');
+      lead.textContent = LEAD;
+      return;
+    }
+    var p = one('#pb-panel-' + current), note = p && p.querySelector('.pb-note');
+    if(!p) return;
+    setTitle(TITLE + ': ', p.getAttribute('data-title').toLowerCase());
+    lead.textContent = LEAD + (note ? '. ' + note.textContent : '');
+  }
+  function select(id, focus){
+    current = id;
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-cat') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if(!on) return;
+      var s = strip.getBoundingClientRect(), r = t.getBoundingClientRect();
+      if(r.left < s.left) strip.scrollLeft += r.left - s.left;
+      else if(r.right > s.right) strip.scrollLeft += r.right - s.right;
+      if(focus) t.focus({preventScroll:true});
+    });
+    panels.forEach(function(p){ p.classList.toggle('pb-on', p.id === 'pb-panel-' + id); });
+    head();
+  }
+
+  function norm(s){ return String(s).toLowerCase().replace(/ё/g,'е').replace(/[’ʼ'`]/g,'').replace(/[\-‐-―]/g,' ').replace(/\s+/g,' ').trim(); }
+  function queryRe(q){
+    var n = norm(q);
+    if(!n) return null;
+    var part = n.split('').map(function(c){ return c === ' ' ? '[\\s\\-\\u2010-\\u2015]+' : c === 'е' ? '[её]' : c.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('[\\u2019\\u02bc\'`]?');
+    return new RegExp(part, 'i');
+  }
+  function mark(el, re){
+    var name = el.textContent, m = re && re.exec(name);
+    el.textContent = m ? name.slice(0, m.index) : name;
+    if(!m) return;
+    var h = document.createElement('mark'); h.textContent = m[0];
+    el.appendChild(h);
+    el.appendChild(document.createTextNode(name.slice(m.index + m[0].length)));
+  }
+  function filter(){
+    var re = queryRe(input.value), found = 0;
+    root.classList.toggle('pb-searching', !!re);
+    strip.hidden = !!re;
+    clear.hidden = !input.value;
+    rows.forEach(function(r){
+      var ok = !re || re.test(r.getAttribute('data-svc'));
+      r.hidden = !ok;
+      mark(r.querySelector('.pb-name'), ok ? re : null);
+    });
+    panels.forEach(function(p){
+      var n = 0;
+      all('.pb-group', p).forEach(function(g){
+        var k = all('.pb-row', g).filter(function(r){ return !r.hidden; }).length;
+        g.hidden = !k;
+        n += k;
+      });
+      p.classList.toggle('pb-hit', !!re && n > 0);
+      found += n;
+    });
+    count.textContent = re && found ? COUNT + ': ' + found : '';
+    empty.hidden = !(re && !found);
+    head();
+  }
+  function reset(){ input.value = ''; filter(); }
+
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', function(e){ if(e.key === 'Escape') reset(); });
+  clear.addEventListener('click', function(){ reset(); input.focus(); });
+  strip.addEventListener('keydown', function(e){
+    var i = tabs.indexOf(e.target), n = tabs.length;
+    if(i < 0 || ['ArrowRight','ArrowLeft','Home','End'].indexOf(e.key) < 0) return;
+    e.preventDefault();
+    i = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+    select(tabs[i].getAttribute('data-cat'), true);
+  });
+
+  // клік по послузі: наявна форма сайту, назва послуги в полі «Коментар»
+  function book(row){
+    if(typeof openBookingModal !== 'function') return;
+    openBookingModal();
+    var form = document.getElementById('modalForm');
+    if(form && form.elements.comment) form.elements.comment.value = PREFIX + row.getAttribute('data-svc');
+  }
+  root.addEventListener('click', function(e){
+    var t = e.target.closest('.pb-tab');
+    if(t){ select(t.getAttribute('data-cat')); return; }
+    var o = e.target.closest('.pb-open');
+    if(o){ current = o.getAttribute('data-cat'); reset(); select(current); root.scrollIntoView(); return; }
+    var r = e.target.closest('.pb-row'); if(r) book(r);
+  });
+  root.addEventListener('keydown', function(e){
+    var r = e.target.closest('.pb-row');
+    if(r && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); book(r); }
+  });
+  head();
+})();
+</script>
+<!-- pb:block:end -->
 
 <!-- ============ REVIEWS ============ -->
 <section class="section marble">
